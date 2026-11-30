@@ -8,10 +8,10 @@ validation. [Protocol constants](https://github.com/ling-stack-org/ling-stack/bl
 
 Related documents
 
-- [Office Documents Native Plugin Implementation Plan](https://github.com/ling-stack-org/ling-stack/blob/main/docs/design/office-documents-native-plugin-implementation-plan.md)
-- [Plugin Manager](https://github.com/ling-stack-org/ling-stack/blob/main/docs/design/plugin-manager.md)
-- [Core Tools, Runners, MCP Tools, and Plugin Boundary](https://github.com/ling-stack-org/ling-stack/blob/main/docs/design/core-tools-runtime-boundary.md)
-- [Approval Policy](https://github.com/ling-stack-org/ling-stack/blob/main/docs/design/approval-policy.md)
+- [Office Documents Native Plugin Implementation Plan](https://github.com/ling-stack-org/ling-stack/blob/main/docs/design/integrations/plans/office-documents-native-plugin-implementation-plan.md)
+- [Plugin Manager](https://github.com/ling-stack-org/ling-stack/blob/main/docs/design/integrations/plugin-manager.md)
+- [Core Tools, Runners, MCP Tools, and Plugin Boundary](https://github.com/ling-stack-org/ling-stack/blob/main/docs/design/platform/core-tools-runtime-boundary.md)
+- [Approval Policy](https://github.com/ling-stack-org/ling-stack/blob/main/docs/design/platform/approval-policy.md)
 - [Desktop Release](https://github.com/ling-stack-org/ling-stack/blob/main/docs/release/desktop.md)
 
 ## Product Contract
@@ -22,7 +22,7 @@ Marketplace install, or a second Ling sign-in inside Excel.
 
 The plugin ID is `official:office-documents` and its logical MCP server ID is
 `mcp_office_documents`. Ling Desktop loads the verified platform helper after a restart.
-Compatibility builds can also load the helper from their application resources. [Official plugin distribution](https://github.com/ling-stack-org/ling-stack/blob/main/docs/design/plugin-independent-packaging.md)
+Compatibility builds can also load the helper from their application resources. [Official plugin distribution](https://github.com/ling-stack-org/ling-stack/blob/main/docs/design/integrations/plugin-independent-packaging.md)
 
 Ling does not install or license Microsoft Office. If Excel is absent, the product says
 `Microsoft Excel was not detected` and keeps file-level OOXML tools available.

@@ -6,4 +6,4 @@ The macOS archive contains a complete `OfficeDriver.app` with its bundle identit
 
 After signing the native item in `dist/office-driver`, set `LING_PLUGIN_RELEASE_TAG` to the matching stable tag and run `node scripts/stage-runtime.mjs darwin arm64` or `node scripts/stage-runtime.mjs win32 x64` on the corresponding target. The staging step preserves the signed bytes and checks the release identity against `LING_PLUGIN_DARWIN_TEAM_ID` on macOS or `LING_PLUGIN_WINDOWS_SIGNER_SHA256` on Windows.
 
-Upload the archives and SHA-256 sidecars from `dist/packages` under the new immutable tag. The archives carry source-commit provenance. Submit the tag, source commit and platform archive digests to the [official Ling catalog](https://github.com/ling-stack-org/ling-stack/blob/main/docs/design/plugin-independent-packaging.md).
+Upload the archives and SHA-256 sidecars from `dist/packages` under the new immutable tag. The archives carry source-commit provenance. Submit the tag, source commit and platform archive digests to the [official Ling catalog](https://github.com/ling-stack-org/ling-stack/blob/main/docs/design/integrations/plugin-independent-packaging.md).
