@@ -1,6 +1,6 @@
 {
   "name": "@ling-stack/office-documents-plugin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -9,7 +9,7 @@
     "build:win": "node scripts/build-office-driver.mjs --platform=win32-x64",
     "package:mac": "corepack pnpm build:mac && node scripts/stage-runtime.mjs darwin arm64",
     "package:win": "corepack pnpm build:win && node scripts/stage-runtime.mjs win32 x64",
-    "check": "node --check scripts/build-office-driver.mjs && node --check scripts/stage-runtime.mjs && node --check scripts/smoke-driver.mjs"
+    "check": "node --check scripts/build-office-driver.mjs && node --check scripts/release-inputs.mjs && node --check scripts/stage-runtime.mjs && node --check scripts/smoke-driver.mjs"
   },
   "devDependencies": {
     "jszip": "3.10.2"

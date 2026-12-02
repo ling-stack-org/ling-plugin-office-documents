@@ -4,7 +4,7 @@ import Darwin
 import Foundation
 
 let protocolVersion = "ling.office.driver.v1"
-let helperVersion = "0.1.0"
+let helperVersion = "0.1.1"
 let excelBundleIdentifier = "com.microsoft.Excel"
 let maximumFrameBytes = 4 * 1024 * 1024
 let maximumResultBytes = 8 * 1024 * 1024

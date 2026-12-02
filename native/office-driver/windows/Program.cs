@@ -24,7 +24,7 @@ internal sealed record WorkbookSession(
 internal static class Program
 {
     private const string Protocol = "ling.office.driver.v1";
-    private const string HelperVersion = "0.1.0";
+    private const string HelperVersion = "0.1.1";
     private const int MaximumFrameBytes = 4 * 1024 * 1024;
     private const int MaximumResultBytes = 8 * 1024 * 1024;
     private static readonly Dictionary<string, JsonObject> Completed = new(StringComparer.Ordinal);
