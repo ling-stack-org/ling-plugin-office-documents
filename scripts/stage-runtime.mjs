@@ -2,7 +2,8 @@ import { copyFile, cp, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
-import { releaseInputs, verifyNativeReleaseSignature } from "./release-inputs.mjs";
+import { isDeepStrictEqual } from "node:util";
+import { releaseInputs, verifyNativeReleaseSignature, verifyOpenSourceNativeBuild } from "./release-inputs.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const [platform, arch] = process.argv.slice(2);
@@ -26,9 +27,16 @@ try {
   const executable = platform === "darwin"
     ? resolve(destination, "Contents/MacOS/ling-office-driver")
     : destination;
-  if (release.channel === "stable") verifyNativeReleaseSignature(destination, platform);
-  execFileSync(process.execPath, [resolve(root, "scripts/smoke-driver.mjs"), executable], { stdio: "inherit" });
-  if (platform === "darwin") {
+  if (release.profile === "open-source") {
+    verifyOpenSourceNativeBuild(executable, platform, destination);
+    if (platform === "darwin") verifyDarwinEntitlements(destination);
+  } else if (release.profile === "platform-signed") {
+    verifyNativeReleaseSignature(destination, platform);
+  }
+  execFileSync(process.execPath,
+    [resolve(root, "scripts/smoke-driver.mjs"), executable, ...(release.version ? [release.version] : [])],
+    { stdio: "inherit" });
+  if (platform === "darwin" && release.channel === "dev") {
     execFileSync("/usr/bin/codesign", ["--verify", "--deep", "--strict", destination], { stdio: "inherit" });
   }
   execFileSync(process.execPath, [
@@ -44,4 +52,15 @@ try {
   ], { stdio: "inherit" });
 } finally {
   await rm(staging, { recursive: true, force: true });
+}
+
+function verifyDarwinEntitlements(bundle) {
+  const options = { encoding: "utf8", timeout: 30_000, maxBuffer: 64 * 1024 };
+  const encoded = execFileSync("/usr/bin/codesign", ["--display", "--entitlements", "-", "--xml", bundle],
+    { ...options, stdio: ["ignore", "pipe", "pipe"] });
+  const args = ["-convert", "json", "-o", "-", "--"];
+  const actual = JSON.parse(execFileSync("/usr/bin/plutil", [...args, "-"], { ...options, input: encoded }));
+  const expectedPath = resolve(root, "native/office-driver/macos/entitlements.plist");
+  const expected = JSON.parse(execFileSync("/usr/bin/plutil", [...args, expectedPath], options));
+  if (!isDeepStrictEqual(actual, expected)) throw new Error("Office driver entitlements do not match the source.");
 }

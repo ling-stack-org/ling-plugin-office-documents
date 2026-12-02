@@ -55,7 +55,7 @@ Each frame starts with one unsigned 32-bit little-endian payload length followed
 The Helper rejects zero, oversized, truncated, malformed, version-mismatched, and unknown-field
 frames. Desktop may receive multiple frames in one stdout chunk and must preserve frame identity.
 
-- **Windows x64:** a self-contained signed .NET helper runs in an STA thread and uses the
+- **Windows x64:** a self-contained .NET helper runs in an STA thread and uses the
   Microsoft Excel COM object model. The user does not need a separate .NET runtime.
 - **macOS arm64:** a signed helper sends allowlisted Apple Events to Microsoft Excel. The
   helper carries the Automation entitlement and a user-facing usage description.
@@ -203,7 +203,7 @@ information.
 ## Release Gates
 
 The official plugin archive carries the helper for its target platform. The release process
-verifies the helper's platform signature and records its identity and file digests. Desktop
+verifies the native build against its selected platform signing profile and records file digests. Desktop
 selects the verified official cache entry or the helper shipped in a compatibility build.
 File-level document tools remain available when the live helper is unavailable.
 See the [release guide](RELEASE.md).

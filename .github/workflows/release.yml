@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Stable tag for open-source release assets (leave empty for development candidates)
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -40,6 +45,9 @@ jobs:
           dotnet-version: 8.0.x
       - run: corepack pnpm check
       - name: Build and verify candidate
+        env:
+          LING_PLUGIN_RELEASE_TAG: ${{ inputs.release_tag }}
+          LING_PLUGIN_RELEASE_PROFILE: ${{ inputs.release_tag && 'open-source' || '' }}
         run: corepack pnpm package:${{ matrix.target }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 
 const executable = resolve(process.argv[2]);
+const expectedVersion = process.argv[3];
 const request = Buffer.from(JSON.stringify({
   protocol: "ling.office.driver.v1",
   id: "driver-smoke",
@@ -25,5 +26,8 @@ const response = JSON.parse(result.subarray(4).toString("utf8"));
 if (response.id !== "driver-smoke" || response.protocol !== "ling.office.driver.v1"
   || response.ok !== true || typeof response.result?.helperVersion !== "string") {
   throw new Error("Office helper did not return a successful status result.");
+}
+if (expectedVersion !== undefined && response.result.helperVersion !== expectedVersion) {
+  throw new Error("The running Office helper version does not match the release.");
 }
 console.log("Office driver " + response.result.helperVersion + " responded to driver_status.");
