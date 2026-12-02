@@ -44,7 +44,7 @@ export function verifyOpenSourceNativeBuild(executable, platform, signedPath = e
     return "adhoc";
   }
   if (platform !== "win32") throw new Error("Unsupported native release platform.");
-  execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", [
+  runWindowsVerification(executable, [
     "$ErrorActionPreference = 'Stop'",
     "$path = $env:LING_PLUGIN_RELEASE_VERIFY_PATH",
     "$read = [System.IO.BinaryReader]::new([System.IO.File]::OpenRead($path))",
@@ -63,7 +63,7 @@ export function verifyOpenSourceNativeBuild(executable, platform, signedPath = e
     "} finally { $read.Dispose() }",
     "$signature = Microsoft.PowerShell.Security\\Get-AuthenticodeSignature -LiteralPath $path",
     "if ($signature.Status -ne 'NotSigned' -or $signature.SignerCertificate) { throw 'Expected an unsigned PE executable.' }",
-  ].join("\n")], { ...options, env: { ...process.env, LING_PLUGIN_RELEASE_VERIFY_PATH: executable } });
+  ]);
   return "unsigned";
 }
 
@@ -78,13 +78,25 @@ export function verifyNativeReleaseSignature(path, platform) {
   }
   const expected = process.env.LING_PLUGIN_WINDOWS_SIGNER_SHA256;
   if (!/^[a-f0-9]{64}$/u.test(expected ?? "")) throw new Error("Release certificate SHA-256 is required.");
-  const actual = execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", [
+  const actual = runWindowsVerification(path, [
     "$ErrorActionPreference = 'Stop'",
-    "$signature = Get-AuthenticodeSignature -LiteralPath $env:LING_PLUGIN_RELEASE_VERIFY_PATH",
+    "$signature = Microsoft.PowerShell.Security\\Get-AuthenticodeSignature -LiteralPath $env:LING_PLUGIN_RELEASE_VERIFY_PATH",
     "if ($signature.Status -ne 'Valid' -or !$signature.SignerCertificate -or !$signature.TimeStamperCertificate) { exit 1 }",
     "$digest = [System.Security.Cryptography.SHA256]::Create().ComputeHash($signature.SignerCertificate.RawData)",
     "[BitConverter]::ToString($digest).Replace('-', '').ToLowerInvariant()",
-  ].join("\n")], { env: { ...process.env, LING_PLUGIN_RELEASE_VERIFY_PATH: path },
-    encoding: "utf8", timeout: 30_000, maxBuffer: 64 * 1024 }).trim();
+  ]).trim();
   if (actual !== expected) throw new Error("The native file's release signer does not match the reviewed certificate.");
+}
+
+function runWindowsVerification(path, lines) {
+  const systemRoot = process.env.SystemRoot;
+  if (!/^[A-Za-z]:\\/u.test(systemRoot ?? "")) throw new Error("Windows SystemRoot is required.");
+  const engine = join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  // PowerShell 7's module search path can resolve modules incompatible with Windows PowerShell.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toLowerCase() !== "psmodulepath"));
+  const script = Buffer.from(lines.join("\n"), "utf16le").toString("base64");
+  return execFileSync(engine, ["-NoProfile", "-NonInteractive", "-EncodedCommand", script], {
+    env: { ...env, LING_PLUGIN_RELEASE_VERIFY_PATH: path },
+    encoding: "utf8", timeout: 30_000, maxBuffer: 64 * 1024,
+  });
 }
