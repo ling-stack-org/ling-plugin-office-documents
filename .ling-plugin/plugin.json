@@ -1,7 +1,7 @@
 {
   "id": "official:office-documents",
   "displayName": "Ling Office Documents",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "manifestVersion": 2,
   "lingInterfaceVersion": "2",
   "sourceKind": "official-remote",
