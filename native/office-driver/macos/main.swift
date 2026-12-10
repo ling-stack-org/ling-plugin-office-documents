@@ -4,7 +4,7 @@ import Darwin
 import Foundation
 
 let protocolVersion = "ling.office.driver.v1"
-let helperVersion = "0.1.1"
+let helperVersion = "0.1.2"
 let excelBundleIdentifier = "com.microsoft.Excel"
 let maximumFrameBytes = 4 * 1024 * 1024
 let maximumResultBytes = 8 * 1024 * 1024
@@ -445,6 +445,13 @@ func descriptorValue(_ descriptor: NSAppleEventDescriptor) -> Any {
         }
     }
     if descriptor.descriptorType == typeBoolean { return descriptor.booleanValue }
+    if descriptor.descriptorType == typeSInt16 || descriptor.descriptorType == typeSInt32 {
+        return descriptor.int32Value
+    }
+    if descriptor.descriptorType == typeIEEE32BitFloatingPoint || descriptor.descriptorType == typeIEEE64BitFloatingPoint {
+        let value = descriptor.doubleValue
+        return value.isFinite ? value : NSNull()
+    }
     if let value = descriptor.stringValue { return value }
     return descriptor.int32Value
 }
